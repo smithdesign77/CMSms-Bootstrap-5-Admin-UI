@@ -1015,3 +1015,10 @@ th.bs-col-disabled {
     max-width: none;
     border: 0;
 }
+
+/* Hand-written tabs upgraded by admin-bridge.js initLegacyTabs() are plain
+ * <div>s, so they need the pointer a <button> tab would bring.
+ */
+.bs-legacy-tabs > div {
+    cursor: pointer;
+}

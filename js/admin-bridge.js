@@ -430,9 +430,46 @@
         });
     }
 
+    /** ---------------------------------------------------------------
+     * Hand-written tab markup. BootstrapTheme::bootstrapify_tabs() only
+     * rewrites what core's cms_admin_tabs emits (found by its comment
+     * markers). Modules may write <div id="page_tabs"><div id="x">..</div>
+     * </div> + <div id="x_c"> panes themselves (LISE does, in its help and
+     * edit forms) and rely on the core JS this file replaces to switch them.
+     * Same behaviour here (mousedown / Enter, show/hide of "#x_c", first or
+     * .active tab on load), plus Bootstrap's tab look. Deliberately no
+     * .tab-pane classes: module scripts call .show()/.hide() on the panes.
+     * --------------------------------------------------------------- */
+    function initLegacyTabs() {
+        var $tabs = $('#page_tabs:not(.nav-tabs) > div, #navt_tabs:not(.nav-tabs) > div');
+        if (!$tabs.length) return;
+
+        function pane(tab) { return $(document.getElementById(tab.id + '_c')); }
+
+        function activate(tab) {
+            $tabs.each(function () {
+                $(this).removeClass('active');
+                pane(this).hide();
+            });
+            $(tab).addClass('active');
+            pane(tab).show();
+        }
+
+        $tabs.parent().addClass('nav nav-tabs bs-legacy-tabs');
+        $('#page_content').addClass('tab-content');
+        $tabs.addClass('nav-link').attr('tabindex', '0')
+            .on('mousedown', function () { activate(this); })
+            .on('keyup', function (e) {
+                if (e.which === 13) $(this).trigger('mousedown').trigger('click');
+            });
+
+        activate($tabs.filter('.active')[0] || $tabs[0]);
+    }
+
     $(document).ready(function () {
         initHelpDialog();
         initTooltips();
+        initLegacyTabs();
 
         // See the matching comment in pagetemplate.tpl's <head>: undo the
         // server-forced "active section is open" submenu state once, for

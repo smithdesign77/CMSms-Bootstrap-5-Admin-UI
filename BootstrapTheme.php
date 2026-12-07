@@ -231,8 +231,10 @@ class BootstrapTheme extends CmsAdminThemeBase
 
     /**
      * Rewrite the tab markup produced by lib/classes/class.cms_admin_tabs.php
-     * (the only producer of #page_tabs / #page_content in this codebase - see
-     * map.md) into Bootstrap 5 nav-tabs / tab-content markup.
+     * into Bootstrap 5 nav-tabs / tab-content markup. Only that class's output
+     * is matched (by its comment markers); modules that hand-write the same
+     * structure are handled client-side, see initLegacyTabs() in
+     * js/admin-bridge.js.
      *
      * Deliberate design choice: the tab HEADER block is flat, fixed-shape markup
      * (cms_admin_tabs::set_tab_header() only ever emits
